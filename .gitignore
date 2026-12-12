@@ -1,0 +1,7 @@
+node_modules/
+.idea/workspace.xml
+.idea/shelf/
+*.mp4
+FORM_ANSWERS.md
+SUBMIT_READY.md
+captions.srt

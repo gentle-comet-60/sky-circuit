@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Sky Circuit — a 60-second arena mini-game built for event booths. Capture the zone, chain shards, dodge rivals.">
+  <meta name="theme-color" content="#071527">
+  <title>Sky Circuit — Booth Arena</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='26' fill='none' stroke='%2338bdf8' stroke-width='6'/%3E%3Ccircle cx='32' cy='32' r='9' fill='%23facc15'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true">
+          <circle cx="32" cy="32" r="25" fill="none" stroke="currentColor" stroke-width="5"/>
+          <circle cx="32" cy="32" r="8" fill="#facc15"/>
+          <path d="M32 3v12M32 49v12M3 32h12M49 32h12" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>
+        </svg>
+        <div>
+          <h1>Sky Circuit</h1>
+          <p>60-second booth arena</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <div class="segmented" role="group" aria-label="Difficulty">
+          <button id="difficultyCasual" class="segment is-active" type="button" aria-pressed="true">Casual</button>
+          <button id="difficultyPro" class="segment" type="button" aria-pressed="false">Pro</button>
+        </div>
+        <button id="soundToggle" class="icon-button" type="button" aria-pressed="true" title="Toggle sound">Sound on</button>
+        <button id="motionToggle" class="icon-button" type="button" aria-pressed="false" title="Reduce motion effects">Calm FX</button>
+      </div>
+    </header>
+
+    <section class="stage" aria-label="Sky Circuit game">
+      <div class="hud" aria-live="off">
+        <div class="hud-card">
+          <span class="hud-label">Score</span>
+          <strong id="hudScore">0</strong>
+        </div>
+        <div class="hud-card hud-time">
+          <span class="hud-label">Time</span>
+          <strong id="hudTime">60.0</strong>
+          <div class="time-bar"><span id="timeBarFill"></span></div>
+        </div>
+        <div class="hud-card">
+          <span class="hud-label">Combo</span>
+          <strong id="hudCombo">x1</strong>
+          <div class="combo-bar"><span id="comboBarFill"></span></div>
+        </div>
+        <div class="hud-card hud-dash">
+          <span class="hud-label">Dash</span>
+          <strong id="hudDash">Ready</strong>
+          <div class="dash-bar"><span id="dashBarFill"></span></div>
+        </div>
+      </div>
+
+      <div class="canvas-wrap" id="canvasWrap">
+        <canvas id="gameCanvas" width="960" height="540" aria-label="Game arena. Use W A S D or arrow keys to move, Space or Shift to dash."></canvas>
+
+        <div class="overlay is-visible" id="menuOverlay">
+          <p class="eyebrow">Event mini-game · One round · One minute</p>
+          <h2>Hold the zone.<br>Chain the shards.</h2>
+          <p class="lede">Capture the glowing circuit to score, collect shards to raise your combo, and dash through rivals before they knock you out of position.</p>
+          <div class="how-to">
+            <div><kbd>WASD</kbd><span>or arrows to move</span></div>
+            <div><kbd>Space</kbd><span>dash through rivals &amp; pulses</span></div>
+            <div><kbd>P</kbd><span>pause · touch controls on mobile</span></div>
+          </div>
+          <button id="startButton" class="primary-button" type="button">Start round</button>
+          <p class="attract-note" id="attractNote">Attract mode starts if the booth sits idle.</p>
+        </div>
+
+        <div class="overlay" id="pauseOverlay" hidden>
+          <p class="eyebrow">Paused</p>
+          <h2>Take a breath.</h2>
+          <button id="resumeButton" class="primary-button" type="button">Resume</button>
+          <button id="restartFromPause" class="ghost-button" type="button">Restart round</button>
+        </div>
+
+        <div class="overlay" id="finishOverlay" hidden>
+          <p class="eyebrow">Round complete</p>
+          <div class="rank-badge" id="rankBadge">A</div>
+          <h2 id="finishScore">0 points</h2>
+          <dl class="stats-grid" id="finishStats"></dl>
+          <form id="leaderboardForm" class="leaderboard-form">
+            <label for="initialsInput">Booth leaderboard name</label>
+            <div>
+              <input id="initialsInput" name="initials" maxlength="8" autocomplete="off" placeholder="ACE" aria-label="Leaderboard name, up to 8 characters">
+              <button class="primary-button small" type="submit">Save score</button>
+            </div>
+          </form>
+          <button id="playAgainButton" class="primary-button" type="button">Play again</button>
+        </div>
+
+        <div class="touch-controls" id="touchControls" aria-hidden="true">
+          <div class="joystick" id="joystick"><span id="joystickKnob"></span></div>
+          <button class="dash-button" id="dashButton" type="button" tabindex="-1">DASH</button>
+        </div>
+      </div>
+
+      <aside class="side-panel">
+        <section class="panel">
+          <h3>How scoring works</h3>
+          <ul class="score-list">
+            <li><span class="dot dot-zone"></span>Hold the zone <strong>55/sec</strong></li>
+            <li><span class="dot dot-shard"></span>Collect a shard <strong>+25</strong></li>
+            <li><span class="dot dot-stagger"></span>Dash through a rival <strong>+60</strong></li>
+            <li><span class="dot dot-pulse"></span>Phase a pulse ring <strong>+80</strong></li>
+          </ul>
+          <p>Even contested, holding pays 22/sec. Every 4 chained pickups raises the multiplier, up to x5. Getting knocked back resets the chain — unless a shield takes the hit.</p>
+        </section>
+        <section class="panel">
+          <h3>Power-ups</h3>
+          <ul class="power-list">
+            <li><strong>Shield</strong> absorbs one knockback or pulse.</li>
+            <li><strong>Magnet</strong> pulls nearby shards to you.</li>
+            <li><strong>Overclock</strong> moves faster for 8 seconds.</li>
+          </ul>
+        </section>
+        <section class="panel leaderboard-panel">
+          <h3>Booth leaderboard</h3>
+          <ol id="leaderboardList" class="leaderboard-list"></ol>
+          <p class="panel-note">Saved on this device only. No account, no network.</p>
+        </section>
+      </aside>
+    </section>
+
+    <footer>
+      <span>Sky Circuit — original artwork and sound, generated in code. No downloads, no sign-in.</span>
+      <span id="statusLine" role="status">Ready.</span>
+    </footer>
+  </main>
+  <script type="module" src="src/app.js"></script>
+</body>
+</html>

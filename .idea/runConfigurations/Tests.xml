@@ -1,0 +1,9 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="Tests" type="NodeJSConfigurationType" factoryName="Node.js">
+    <option name="working-dir" value="$PROJECT_DIR$" />
+    <option name="path-to-js-file" value="" />
+    <option name="application-parameters" value="--test" />
+    <option name="node-parameters" value="" />
+    <method v="2" />
+  </configuration>
+</component>
