@@ -12,7 +12,12 @@ original and generated in code. There are no image or audio assets to load.
 ## Measured results
 
 The rules run without a browser, so balance claims can be checked instead
-of guessed. `npm test` runs 22 tests and all 22 pass. `npm run bench`
+of guessed. `npm test` runs 100 tests and all 100 pass. They cover the
+seeded RNG, movement and dash rules, shard and combo scoring, zone capture
+at both rates, rival contact, the pulse ring, power-ups, ranks, the
+leaderboard, autopilot steering, and a full round checked frame by frame
+for a score that never falls, a shard count that never drifts and a player
+who never leaves the arena. `npm run bench`
 plays 200 full rounds through the same simulation the game uses. Each row
 covers seeds 1 to 50 at 60 frames per second. The autopilot is the steering
 behind attract mode. The idle rows are a control where the ship gets no
@@ -107,9 +112,9 @@ without a browser:
 - `src/app.js` — canvas rendering, particles and screen shake, synthesized
   WebAudio cues, keyboard/touch input, HUD, overlays, and leaderboard UI.
 - `index.html` / `styles.css` — page structure and styling.
-- `test/game-core.test.js` — unit tests for the full rule set, including
-  seeded replay (same seed and inputs produce the same score) and a
-  full round autopilot simulation.
+- `test/game-core.test.js` and `test/game-core-expanded.test.js` — 100
+  unit tests for the full rule set, including seeded replay (same seed and
+  inputs produce the same score) and a full round autopilot simulation.
 - `scripts/benchmark.mjs` — the balance check behind the table at the top
   of this file. It plays 200 seeded rounds and prints the results as a
   table.
@@ -117,7 +122,7 @@ without a browser:
 ## Tests
 
 ```sh
-npm test           # node --test, 22 tests
+npm test           # node --test, 100 tests
 npm run bench      # 200 seeded rounds, prints the measured table above
 npm run check      # syntax check + tests
 ```
