@@ -7,7 +7,45 @@ of position.
 
 Built for the Cloud9 x JetBrains "Sky's The Limit" hackathon, Category 3
 (Event Mini Game), with JetBrains WebStorm. All artwork and sound are
-original and generated in code — there are no image or audio assets to load.
+original and generated in code. There are no image or audio assets to load.
+
+## Measured results
+
+The rules run without a browser, so balance claims can be checked instead
+of guessed. `npm test` runs 22 tests and all 22 pass. `npm run bench`
+plays 200 full rounds through the same simulation the game uses. Each row
+covers seeds 1 to 50 at 60 frames per second. The autopilot is the steering
+behind attract mode. The idle rows are a control where the ship gets no
+input at all, so any score there comes from rivals knocking it into
+pickups by chance. Seeds are fixed, so anyone can rerun this and get the
+same numbers.
+
+| Setup | Rounds finished | Mean score | Median score | Score range | Shards per round | Zone seconds | Best combo | Knockbacks | Ranks |
+| --- | ---: | ---: | ---: | --- | ---: | ---: | ---: | ---: | --- |
+| Casual, autopilot | 50/50 | 2,823 | 2,490 | 1,385 to 5,244 | 23.5 | 39.2 | 11.3 | 3.3 | S 18, A 13, B 17, C 2 |
+| Casual, idle | 50/50 | 23 | 0 | 0 to 340 | 0.4 | 0.3 | 0.3 | 1.2 | D 50 |
+| Pro, autopilot | 50/50 | 3,543 | 3,254 | 2,063 to 5,745 | 36.7 | 19.8 | 10.6 | 16.4 | S 15, A 26, B 9 |
+| Pro, idle | 50/50 | 182 | 164 | 0 to 841 | 3.5 | 0.7 | 1.3 | 56.0 | D 50 |
+
+What this shows:
+
+- Every round finishes. All 200 simulated rounds reached the end of the
+  minute, with no stalled or runaway state.
+- Playing matters. Autopilot rounds average 2,823 on Casual against 23 for
+  doing nothing. On Pro the gap is 3,543 against 182. Standing still earns
+  a D rank every time.
+- Top ranks are reachable but not automatic. On Casual the autopilot took
+  S in 18 of 50 rounds and still landed at B or C in 19 of them. The wide
+  score range comes from the zone rotation and rival pressure, which is
+  what keeps a second run interesting.
+- Pro changes how the round feels. Zone time drops from 39.2 seconds to
+  19.8 and knockbacks rise from 3.3 to 16.4, so holding position is much
+  harder. The 25 percent score bonus keeps the payout in line with that
+  extra contact.
+
+These are simulation numbers, not human scores. They prove the loop works
+and the scoring rewards active play. A person at a booth will land
+somewhere around them depending on how boldly they chase shards.
 
 ![Sky Circuit menu](docs/screenshot-menu.png)
 
@@ -71,12 +109,16 @@ without a browser:
 - `index.html` / `styles.css` — page structure and styling.
 - `test/game-core.test.js` — unit tests for the full rule set, including
   seeded replay (same seed and inputs produce the same score) and a
-  full-round autopilot simulation.
+  full round autopilot simulation.
+- `scripts/benchmark.mjs` — the balance check behind the table at the top
+  of this file. It plays 200 seeded rounds and prints the results as a
+  table.
 
 ## Tests
 
 ```sh
 npm test           # node --test, 22 tests
+npm run bench      # 200 seeded rounds, prints the measured table above
 npm run check      # syntax check + tests
 ```
 

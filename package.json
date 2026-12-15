@@ -6,7 +6,8 @@
   "private": true,
   "scripts": {
     "test": "node --test",
-    "check": "node --check src/game-core.js && node --check src/app.js && node --test",
+    "bench": "node scripts/benchmark.mjs",
+    "check": "node --check src/game-core.js && node --check src/app.js && node --check scripts/benchmark.mjs && node --test",
     "start": "python3 -m http.server 4173"
   },
   "engines": {
